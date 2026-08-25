@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Current Weather</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Local conditions</p>
+      <h1 id="page-title">Weather, wherever you are.</h1>
+      <p class="lede">Search a city to see what the sky is doing right now.</p>
+    </section>
+
+    <section class="search-panel" aria-label="Weather search">
+      <form method="post">
+        <label for="city">City</label>
+        <div class="search-row">
+          <input id="city" name="city" value="{{ city }}" placeholder="e.g. Copenhagen" autocomplete="address-level2" required>
+          <button type="submit">Check weather</button>
+        </div>
+      </form>
+
+      {% if error %}
+        <p class="message error" role="alert">{{ error }}</p>
+      {% endif %}
+
+      {% if locations %}
+        <form method="post" class="locations-form">
+          <input type="hidden" name="city" value="{{ city }}">
+          <fieldset>
+            <legend>Which {{ city }}?</legend>
+            {% for location in locations %}
+              <button class="location-option" type="submit" name="location" value="name={{ location.name }}|lat={{ location.lat }}|lon={{ location.lon }}">
+                <span>{{ location.name }}</span>
+                <small>{% if location.state %}{{ location.state }}, {% endif %}{{ location.country }}</small>
+              </button>
+            {% endfor %}
+          </fieldset>
+        </form>
+      {% endif %}
+    </section>
+
+    {% if weather %}
+      <section class="weather-card" aria-labelledby="weather-title">
+        <div class="weather-heading">
+          <div>
+            <p class="eyebrow">Current weather</p>
+            <h2 id="weather-title">{{ weather.city }}{% if weather.country %}, {{ weather.country }}{% endif %}</h2>
+          </div>
+          <img src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" alt="{{ weather.condition }}" width="100" height="100">
+        </div>
+        <div class="temperature"><span>{{ weather.temperature }}</span><sup>°C</sup></div>
+        <p class="condition">{{ weather.condition }}</p>
+        <dl class="details">
+          <div><dt>Feels like</dt><dd>{{ weather.feels_like }}°C</dd></div>
+          <div><dt>Humidity</dt><dd>{{ weather.humidity }}%</dd></div>
+          <div><dt>Wind</dt><dd>{{ weather.wind_speed }} m/s</dd></div>
+        </dl>
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>
